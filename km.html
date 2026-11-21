@@ -1,0 +1,71 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أين Km؟</title>
+<!-- صفحة تفاعلية واحدة لفكرة واحدة (الموضوع 3-5): طالب عند الشاشة يلمس الخطوات الثلاث (Vmax ← ½Vmax ← Km) كما في الشكل 3-11،
+     ثم يحرّك منزلق الألفة فيرى أن الألفة الأعلى = Km أقل. تعمل دون إنترنت. -->
+<style>
+:root{--bg:#f6f3ee;--card:#fffdf9;--ink:#1f2a24;--muted:#6b7a70;--line:#ded6c8;--acc:#2e7d4f;--red:#c0392b;--blue:#1f6fb2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;padding:16px}
+.wrap{max-width:980px;margin:0 auto}
+h1{margin:0 0 4px;font-size:clamp(22px,4vw,34px)}
+.sub{color:var(--muted);margin:0 0 12px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+svg{width:100%;height:auto;display:block;touch-action:none;direction:ltr}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+button{font:inherit;font-size:clamp(16px,2.6vw,22px);font-weight:700;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:12px;padding:12px 8px;cursor:pointer;min-height:56px}
+button.on{background:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:18px}
+input[type=range]{flex:1;min-width:200px;height:34px;accent-color:var(--acc)}
+.out{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.out div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:clamp(15px,2.4vw,20px)}
+.out b{display:block;font-size:clamp(22px,4vw,32px);font-variant-numeric:tabular-nums}
+.msg{min-height:1.6em;margin-top:10px;font-size:clamp(16px,2.6vw,21px);font-weight:700;color:var(--acc)}
+.reset{border-color:var(--muted);color:var(--muted);min-height:44px;font-size:16px;padding:6px 14px}
+</style></head><body><div class="wrap">
+<h1>أين Km؟</h1>
+<p class="sub">المعدل الأولي للتفاعل مقابل تركيز المادة المتفاعلة (الشكل 3-11، ص 114). المس الخطوات بالترتيب.</p>
+<div class="card">
+<svg id="g" direction="ltr" viewBox="0 0 640 380" role="img" aria-label="منحنى المعدل الأولي مقابل تركيز المادة المتفاعلة"></svg>
+<div class="steps">
+ <button id="b1" type="button">① أين Vmax؟</button>
+ <button id="b2" type="button">② أين <bdi dir="ltr">½Vmax</bdi>؟</button>
+ <button id="b3" type="button">③ أين Km؟</button>
+</div>
+<div class="row"><span>ألفة الإنزيم:</span><span>أقل</span><input id="aff" type="range" min="0" max="100" value="55" aria-label="ألفة الإنزيم"><span>أعلى</span>
+ <button class="reset" id="rs" type="button">من جديد</button></div>
+<div class="out"><div>Vmax<b id="o1">؟</b></div><div><bdi dir="ltr">½Vmax</bdi><b id="o2">؟</b></div><div>Km<b id="o3">؟</b></div></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+</div></div>
+<script>
+const G=document.getElementById('g'),X0=70,Y0=320,W=540,H=280,XM=10,YM=50,VM=40;
+const px=x=>X0+x/XM*W, py=y=>Y0-y/YM*H;
+let step=0;
+const km=()=>{const a=+document.getElementById('aff').value;return +(4.5-a/100*4).toFixed(1)};  // 4.5 (ألفة أقل) ← 0.5 (ألفة أعلى)
+const f=(x,k)=>VM*(1-Math.pow(2,-x/k));
+function draw(){
+  const k=km();let s='';
+  for(let x=0;x<=XM;x++){s+=`<line x1="${px(x)}" y1="${Y0}" x2="${px(x)}" y2="${Y0-H}" stroke="#e6e0d4"/>`+`<text x="${px(x)}" y="${Y0+22}" font-size="15" text-anchor="middle" fill="#555">${x}</text>`}
+  for(let y=0;y<=YM;y+=10){s+=`<line x1="${X0}" y1="${py(y)}" x2="${X0+W}" y2="${py(y)}" stroke="#e6e0d4"/>`+`<text x="${X0-10}" y="${py(y)+5}" font-size="15" text-anchor="end" fill="#555">${y}</text>`}
+  s+=`<line x1="${X0}" y1="${Y0}" x2="${X0+W}" y2="${Y0}" stroke="#222" stroke-width="2"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y0-H}" stroke="#222" stroke-width="2"/>`;
+  s+=`<text x="${X0+W/2}" y="${Y0+48}" font-size="17" text-anchor="middle" font-weight="700" direction="rtl">تركيز المادة المتفاعلة</text>`;
+  s+=`<text x="22" y="${Y0-H/2}" font-size="17" text-anchor="middle" font-weight="700" transform="rotate(-90 22 ${Y0-H/2})" direction="rtl">المعدل الأولي</text>`;
+  let pts='';for(let i=0;i<=200;i++){const x=XM*i/200;pts+=`${px(x).toFixed(1)},${py(f(x,k)).toFixed(1)} `}
+  s+=`<polyline points="${pts}" fill="none" stroke="#2e7d4f" stroke-width="4"/>`;
+  if(step>=1)s+=`<line x1="${X0}" y1="${py(VM)}" x2="${X0+W}" y2="${py(VM)}" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="9 6"/><text x="${X0+W-6}" y="${py(VM)-8}" font-size="18" font-weight="700" fill="#c0392b" text-anchor="end">Vmax</text>`;
+  if(step>=2)s+=`<line x1="${X0}" y1="${py(VM/2)}" x2="${px(k)}" y2="${py(VM/2)}" stroke="#1f6fb2" stroke-width="2.5"/><circle cx="${px(k)}" cy="${py(VM/2)}" r="7" fill="#1f6fb2"/><text x="${X0+8}" y="${py(VM/2)-8}" font-size="18" font-weight="700" fill="#1f6fb2" direction="ltr">½Vmax</text>`;
+  if(step>=3)s+=`<line x1="${px(k)}" y1="${py(VM/2)}" x2="${px(k)}" y2="${Y0}" stroke="#1f6fb2" stroke-width="2.5" stroke-dasharray="6 5"/><rect x="${px(k)-26}" y="${Y0+28}" width="52" height="24" rx="6" fill="#1f6fb2"/><text x="${px(k)}" y="${Y0+46}" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">Km</text>`;
+  G.innerHTML=s;
+  document.getElementById('o1').textContent=step>=1?VM:'؟';
+  document.getElementById('o2').textContent=step>=2?VM/2:'؟';
+  document.getElementById('o3').textContent=step>=3?k:'؟';
+  ['b1','b2','b3'].forEach((b,i)=>document.getElementById(b).classList.toggle('on',step>i));
+}
+const MSG=['Vmax: المعدل الذي يقترب منه المنحنى عندما تمتلئ جميع المواقع النشطة.','نصف السرعة القصوى = Vmax ÷ 2 = 20.','Km: تركيز المادة المتفاعلة عند ½Vmax. حرّك منزلق الألفة: كلما زادت الألفة قلّت قيمة Km.'];
+const go=n=>{const m=document.getElementById('msg');if(n>step+1){m.style.color='#c0392b';m.textContent='بالترتيب: ابدأ بالخطوة '+(step+1)+'.';return}step=Math.max(step,n);m.style.color='';m.textContent=MSG[n-1];draw()};
+['b1','b2','b3'].forEach((b,i)=>document.getElementById(b).onclick=()=>go(i+1));
+document.getElementById('aff').oninput=()=>{draw();if(step>=3)document.getElementById('msg').textContent=`Km = ${km()}: ${km()<2?'ألفة عالية، يصل الإنزيم إلى ½Vmax عند تركيز منخفض.':km()>3?'ألفة منخفضة، يحتاج تركيزاً أعلى ليصل إلى ½Vmax.':'كلما زادت الألفة قلّت قيمة Km.'}`};
+document.getElementById('rs').onclick=()=>{step=0;document.getElementById('aff').value=55;document.getElementById('msg').textContent='';draw()};
+draw();
+</script><script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
