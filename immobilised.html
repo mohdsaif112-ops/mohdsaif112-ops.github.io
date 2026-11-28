@@ -1,0 +1,111 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عمود الحليب</title>
+<!-- صفحة تفاعلية واحدة لفكرة واحدة (الموضوع 3-7، الشكلان 3-15 و3-16): الشاشة الأولى صورة غامضة (حبيبات الألجينات مقرّبة) للتمهيد،
+     ثم يختار الطالب اللاكتيز الحر أو المثبت، ويصنع الحبيبات، ويصبّ الحليب، فيرى الناتج ومصير الإنزيم وعدد مرات الاستخدام. تعمل دون إنترنت. -->
+<style>
+:root{--bg:#f6f3ee;--card:#fffdf9;--ink:#1f2a24;--muted:#6b7a70;--line:#ded6c8;--acc:#2e7d4f;--enz:#e08a1e;--lac:#2f6db5;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;padding:14px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{margin:0 0 2px;font-size:clamp(22px,4vw,32px)}
+.sub{color:var(--muted);margin:0 0 10px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+button{font:inherit;font-size:clamp(15px,2.4vw,20px);font-weight:700;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:12px;padding:10px 8px;cursor:pointer;min-height:52px}
+button.on{background:var(--acc);color:#fff}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--lac);outline-offset:2px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.acts .reset{border-color:var(--muted);color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+svg{width:100%;height:auto;display:block;direction:ltr}
+.stats{display:grid;gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:17px}
+.stat b{display:block;font-size:clamp(22px,4vw,30px);font-variant-numeric:tabular-nums}
+.good{color:var(--acc)}.bad{color:var(--red)}
+.msg{min-height:3.2em;margin-top:10px;font-size:clamp(15px,2.4vw,19px);font-weight:700;color:var(--acc);line-height:1.6}
+.eq{font-size:16px;margin-top:6px;text-align:center}
+#mystery{position:fixed;inset:0;background:#10140f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5}
+#mystery p{color:#fff;font-size:clamp(20px,4vw,30px);font-weight:700;margin:0;text-align:center}
+#mystery button{background:#fff}
+</style></head><body>
+<div id="mystery"><svg id="mz" viewBox="0 0 600 400" style="max-width:640px;width:92vw"></svg><p>ما هذه؟</p><button type="button" id="reveal">اكشف!</button></div>
+<div class="wrap">
+<h1>عمود الحليب</h1>
+<p class="sub">الشكلان 3-15 و3-16 (ص 118): إنتاج حليب خالٍ من اللاكتوز باللاكتيز الحر أو المثبت في حبيبات الألجينات.</p>
+<div class="card">
+<div class="modes"><button type="button" data-m="free" class="on">لاكتيز حر (يُخلط بالحليب)</button><button type="button" data-m="imm">لاكتيز مثبت في حبيبات الألجينات</button></div>
+<div class="grid">
+ <div class="box"><svg id="sc" viewBox="0 0 520 420" aria-label="عمود الحليب"></svg></div>
+ <div class="stats">
+  <div class="stat">الحليب الناتج<b id="o1">—</b></div>
+  <div class="stat">الإنزيم بعد التفاعل<b id="o2">—</b></div>
+  <div class="stat"><span id="l3">مرات شراء إنزيم جديد</span><b id="o3">0</b></div>
+ </div>
+</div>
+<div class="eq">اللاكتوز ← (اللاكتيز) ← جلوكوز + جالاكتوز</div>
+<div class="acts"><button type="button" id="make">① اصنع الحبيبات</button><button type="button" id="pour">② صبّ الحليب</button><button type="button" id="rs" class="reset">من جديد</button></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='free',beads=false,pours=0,buys=0,anim=0,busy=false;
+function rnd(n){let x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)}
+// الصورة الغامضة: حبيبات شفافة مقرّبة
+(function(){let s='<rect width="600" height="400" fill="#dfe8e2"/>';for(let k=0;k<46;k++){const x=rnd(k)*600,y=rnd(k+50)*400,r=26+rnd(k+99)*14;
+ s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#f3e4c4" fill-opacity=".75" stroke="#c9b48a" stroke-width="2"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.22}" fill="#fff" fill-opacity=".8"/>`;
+ for(let j=0;j<4;j++)s+=`<circle cx="${x+(rnd(k*7+j)-.5)*r}" cy="${y+(rnd(k*9+j)-.5)*r}" r="3" fill="#e08a1e"/>`}
+ $('mz').innerHTML=s})();
+$('reveal').onclick=()=>{$('mystery').querySelector('p').textContent='حبيبات ألجينات… في داخلها إنزيم (النقاط البرتقالية)!';$('reveal').textContent='ابدأ';$('reveal').onclick=()=>$('mystery').remove()};
+function scene(){
+  const X=210,TOP=70,BOT=330,W=110;let s='';
+  // قمع الحليب أعلى العمود
+  s+=`<path d="M ${X-40} 20 L ${X+W+40} 20 L ${X+W} ${TOP-6} L ${X} ${TOP-6} Z" fill="#fff" stroke="#555" stroke-width="2"/><text x="${X+W/2}" y="14" font-size="14" text-anchor="middle" direction="rtl">حليب فيه لاكتوز</text>`;
+  // العمود
+  s+=`<rect x="${X}" y="${TOP}" width="${W}" height="${BOT-TOP}" rx="8" fill="#f7fbff" stroke="#555" stroke-width="2.5"/>`;
+  if(mode==='imm'&&beads){for(let k=0;k<70;k++){const x=X+12+rnd(k)*(W-24),y=TOP+14+rnd(k+70)*(BOT-TOP-28);
+     s+=`<circle cx="${x}" cy="${y}" r="9" fill="#f3e4c4" stroke="#c9b48a" stroke-width="1.5"/><circle cx="${x+2}" cy="${y+1}" r="2.2" fill="var(--enz)"/>`}
+     s+=`<text x="${X+W+12}" y="${(TOP+BOT)/2-8}" font-size="14" direction="rtl" text-anchor="end">← حبيبات ألجينات</text><text x="${X+W+12}" y="${(TOP+BOT)/2+12}" font-size="14" direction="rtl" text-anchor="end">فيها لاكتيز مثبت</text>`;}
+  if(mode==='free')s+=`<text x="${X+W/2}" y="${(TOP+BOT)/2}" font-size="14" text-anchor="middle" fill="#777" direction="rtl">وعاء خلط</text>`;
+  // الحليب المتحرك
+  if(anim>0){const f=anim;const y=TOP+(BOT-TOP)*Math.min(1,f);
+    s+=`<rect x="${X+3}" y="${TOP+3}" width="${W-6}" height="${Math.max(0,y-TOP-3)}" fill="#ffffff" fill-opacity=".6"/>`;
+    for(let k=0;k<10;k++){const yy=TOP+((f*300+k*30)%(BOT-TOP)),xx=X+15+rnd(k+3)*(W-30);
+      s+=yy<y?`<circle cx="${xx}" cy="${yy}" r="5" fill="${f<.5?'var(--lac)':'#7fb3e6'}"/>`:''}
+    if(mode==='free')for(let k=0;k<8;k++){const xx=X+15+rnd(k+40)*(W-30),yy=TOP+10+rnd(k+60)*(y-TOP-10);s+=`<circle cx="${xx}" cy="${yy}" r="4" fill="var(--enz)"/>`}}
+  // الصنبور والكأس
+  s+=`<rect x="${X+W/2-8}" y="${BOT}" width="16" height="22" fill="#999"/>`;
+  const done=pours>0;
+  s+=`<path d="M ${X+5} 370 L ${X+W-5} 370 L ${X+W-15} 412 L ${X+15} 412 Z" fill="${done?'#fff':'none'}" stroke="#555" stroke-width="2"/>`;
+  if(done){s+=`<rect x="${X+16}" y="378" width="${W-32}" height="32" fill="#fdfcf5"/>`;
+    if(mode==='free')for(let k=0;k<6;k++)s+=`<circle cx="${X+22+k*13}" cy="${394+(k%2)*8}" r="4" fill="var(--enz)"/>`;
+    s+=mode==='free'?`<text x="${X-10}" y="390" font-size="14" text-anchor="start" direction="rtl">حليب خالٍ من اللاكتوز</text><text x="${X-10}" y="408" font-size="14" text-anchor="start" direction="rtl" fill="#c0392b">+ إنزيم مخلوط</text>`:`<text x="${X-10}" y="390" font-size="14" text-anchor="start" direction="rtl">حليب خالٍ من اللاكتوز</text><text x="${X-10}" y="408" font-size="14" text-anchor="start" direction="rtl" fill="#2e7d4f">(بلا إنزيم)</text>`}
+  // مفتاح الألوان
+  s+=`<g font-size="13" direction="rtl"><circle cx="500" cy="40" r="6" fill="var(--lac)"/><text x="488" y="45" text-anchor="start">لاكتوز</text>
+   <circle cx="500" cy="64" r="6" fill="#7fb3e6"/><text x="488" y="69" text-anchor="start">جلوكوز + جالاكتوز</text>
+   <circle cx="500" cy="88" r="6" fill="var(--enz)"/><text x="488" y="93" text-anchor="start">لاكتيز</text></g>`;
+  $('sc').innerHTML=s;
+}
+function stats(){
+  if(pours===0){$('o1').textContent='—';$('o2').textContent='—'}
+  else if(mode==='free'){$('o1').innerHTML='<span class="bad">خالٍ من اللاكتوز، لكنه ملوّث بالإنزيم</span>';$('o2').innerHTML='<span class="bad">مخلوط بالحليب، لا يمكن استعادته</span>'}
+  else{$('o1').innerHTML='<span class="good">خالٍ من اللاكتوز وخالٍ من الإنزيم</span>';$('o2').innerHTML='<span class="good">باقٍ في الحبيبات داخل العمود</span>'}
+  $('l3').textContent=mode==='free'?'مرات شراء إنزيم جديد':'مرات استخدام الحبيبات نفسها';
+  $('o3').textContent=mode==='free'?buys:pours;
+  $('make').disabled=mode==='free'||beads||busy;$('pour').disabled=busy||(mode==='imm'&&!beads);
+}
+function pour(){busy=true;stats();let t0=null;
+  const step=ts=>{if(!t0)t0=ts;anim=Math.min(1.6,(ts-t0)/1500);scene();if(anim<1.6)requestAnimationFrame(step);else{anim=0;pours++;if(mode==='free')buys++;busy=false;scene();stats();
+    $('msg').textContent=mode==='free'?(pours>1?'كل مرة نشتري لاكتيز جديداً، والحليب ملوّث بالإنزيم ويصعب استعادته.':'تحلّل اللاكتوز، لكن الإنزيم اختلط بالحليب. صبّ مرة أخرى: ماذا يحدث للإنزيم؟'):
+    (pours>1?`الحبيبات نفسها استُخدمت ${pours===2?'مرتين':pours+' مرات'}: الإنزيم المثبت يُعاد استخدامه، والحليب لا يتلوث به.`:'اللاكتوز تحلّل إلى جلوكوز وجالاكتوز، والإنزيم بقي في الحبيبات. صبّ مرة أخرى.')}};
+  requestAnimationFrame(step)}
+$('make').onclick=()=>{beads=true;scene();stats();$('msg').textContent='مزجنا اللاكتيز مع محلول ألجينات الصوديوم، وأضفنا قطرات منه إلى محلول كلوريد الكالسيوم فتكوّنت حبيبات هلامية تحمل الإنزيم، وعبّأناها في العمود.'};
+$('pour').onclick=pour;
+$('rs').onclick=()=>{beads=false;pours=0;buys=0;anim=0;$('msg').textContent='';scene();stats()};
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{if(busy)return;mode=b.dataset.m;document.querySelectorAll('.modes button').forEach(x=>x.classList.toggle('on',x===b));
+  beads=false;pours=0;buys=0;$('msg').textContent=mode==='imm'?'ابدأ بالخطوة ①: اصنع الحبيبات.':'اضغط ②: صبّ الحليب.';scene();stats()});
+$('msg').textContent='اضغط ②: صبّ الحليب.';scene();stats();
+</script><script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
