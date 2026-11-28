@@ -1,0 +1,100 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أعضاء الجهاز التناسلي</title>
+<!-- صفحة تفاعلية واحدة لفكرة واحدة (الموضوع 4-1، الشكلان 4-1 و4-3): مخطط أمامي مبسّط للجهازين الأنثوي والذكري،
+     يلمس الطالب العضو فيظهر اسمه ووظيفته (من الكتاب ومعايير النجاح)، وزر «أي جزء يومض؟» لختام «المعلم الصغير». تعمل دون إنترنت. -->
+<style>
+:root{--bg:#f6f3ee;--card:#fffdf9;--ink:#1f2a24;--muted:#6b7a70;--line:#ded6c8;--acc:#2e7d4f;--hi:#e0a21e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;padding:14px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{margin:0 0 2px;font-size:clamp(22px,4vw,32px)}
+.sub{color:var(--muted);margin:0 0 10px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+button{font:inherit;font-size:clamp(15px,2.4vw,20px);font-weight:700;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:12px;padding:10px 6px;cursor:pointer;min-height:52px}
+button.on{background:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+svg{width:100%;height:auto;display:block;direction:ltr}
+.org{cursor:pointer}
+.org *{transition:fill .2s,stroke .2s}
+.org.sel path,.org.sel ellipse,.org.sel rect{stroke:#b07200!important;stroke-width:4!important}
+.org.sel .f{fill:#ffe39a!important}
+.org.blink .f{animation:bl .55s infinite alternate}
+@keyframes bl{from{fill:#fff3c4}to{fill:#e0a21e}}
+.info{min-height:220px}
+.info .nm{font-size:clamp(24px,4vw,34px);font-weight:800;color:var(--acc);margin:4px 0 8px}
+.info .fn{font-size:clamp(17px,2.6vw,21px);line-height:1.7}
+.info .tip{font-size:15px;color:var(--muted);margin-top:10px;line-height:1.6}
+.reveal{margin-top:12px;display:none}
+</style></head><body><div class="wrap">
+<h1>أعضاء الجهاز التناسلي في الإنسان</h1>
+<p class="sub">الشكلان 4-1 و4-3 (ص 69) · مخطط أمامي مبسّط. المس العضو لترى اسمه ووظيفته.</p>
+<div class="card">
+<div class="modes"><button type="button" data-s="f" class="on">الجهاز الأنثوي</button><button type="button" data-s="m">الجهاز الذكري</button><button type="button" id="flash">أي جزء يومض؟</button></div>
+<div class="grid">
+ <div class="box"><svg id="sv" viewBox="0 0 500 420" aria-label="مخطط الجهاز التناسلي"></svg></div>
+ <div class="box info" aria-live="polite"><div class="nm" id="nm">المس عضواً</div><div class="fn" id="fn">اختر الجهاز من الأعلى، ثم المس أي عضو في المخطط.</div><div class="tip" id="tip"></div>
+  <button type="button" class="reveal" id="rv">اكشف الإجابة</button></div>
+</div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const P='#f4c7c3',PL='#fbe3e0',SK='#a35d58',BL='#cfe3f2',BLS='#5d7f9b',YE='#f3e7c3',YES='#9b8550';
+// الأعضاء: [المعرّف، الاسم، الوظيفة، رسم SVG]
+const FEM=[
+ ['ovary','المبيضان','تتكوّن فيهما البويضات (الأمشاج الأنثوية) وتُطلق منهما.',
+  `<ellipse class="f" cx="122" cy="196" rx="24" ry="15" fill="${YE}" stroke="${YES}" stroke-width="2.5"/><ellipse class="f" cx="378" cy="196" rx="24" ry="15" fill="${YE}" stroke="${YES}" stroke-width="2.5"/>`],
+ ['oviduct','قناتا البيض (قناتا فالوب)','تنقلان البويضة إلى الرحم، وفيهما يحدث الإخصاب. وطرف كل منهما العلوي على شكل قمع قريب جداً من المبيض.',
+  `<path class="f" d="M214 132 C170 112 125 112 108 140 L96 168 L84 160 L92 182 L116 172 L104 168 L118 146 C132 126 172 128 212 150 Z" fill="${P}" stroke="${SK}" stroke-width="2.5"/>
+   <path class="f" d="M286 132 C330 112 375 112 392 140 L404 168 L416 160 L408 182 L384 172 L396 168 L382 146 C368 126 328 128 288 150 Z" fill="${P}" stroke="${SK}" stroke-width="2.5"/>`],
+ ['uterus','الرحم','مكان تطور الجنين. جداره عضلي سميك جداً، بحجم قبضة اليد، ويتوسع كثيراً خلال الحمل.',
+  `<path class="f" d="M208 122 Q250 104 292 122 L304 196 Q304 252 266 272 L234 272 Q196 252 196 196 Z" fill="${P}" stroke="${SK}" stroke-width="3"/>
+   <path d="M226 142 L274 142 L256 246 L244 246 Z" fill="${PL}" stroke="${SK}" stroke-width="1.5"/>`],
+ ['cervix','عنق الرحم','الجزء السفلي من الرحم، أسطواني فيه أنسجة عضلية (حلقة عضلات) وفتحة ضيقة، ويؤدي إلى المهبل.',
+  `<rect class="f" x="234" y="268" width="32" height="34" rx="8" fill="#e9a7a1" stroke="${SK}" stroke-width="2.5"/><line x1="250" y1="272" x2="250" y2="298" stroke="${SK}" stroke-width="2"/>`],
+ ['vagina','المهبل','يؤدي إلى خارج الجسم، ويستقبل القضيب أثناء الاتصال الجنسي.',
+  `<path class="f" d="M236 300 L230 392 L270 392 L264 300 Z" fill="${P}" stroke="${SK}" stroke-width="2.5"/>`]];
+const MAL=[
+ ['bladder','المثانة (ليست عضواً تناسلياً)','تخزّن البول. وتلتقي تحتها مباشرة الوعاءان الناقلان مع الإحليل.',
+  `<ellipse class="f" cx="250" cy="112" rx="56" ry="44" fill="${BL}" stroke="${BLS}" stroke-width="2.5"/>`],
+ ['vesicle','الحويصلات المنوية','تفرز مع غدة البروستات سائلاً تسبح فيه الحيوانات المنوية.',
+  `<path class="f" d="M196 138 q-24 6 -18 26 q8 12 30 6 q10 -18 -12 -32z" fill="${YE}" stroke="${YES}" stroke-width="2"/><path class="f" d="M304 138 q24 6 18 26 q-8 12 -30 6 q-10 -18 12 -32z" fill="${YE}" stroke="${YES}" stroke-width="2"/>`],
+ ['scrotum','كيس الصفن','كيس جلدي يحمل الخصيتين خارج الجسم، لأن تكوين الحيوانات المنوية حساس جداً للحرارة.',
+  `<path class="f" d="M160 262 Q150 350 250 356 Q350 350 340 262 Q300 244 250 252 Q200 244 160 262 Z" fill="#f2d8c9" stroke="#9a6e57" stroke-width="2.5"/>`],
+ ['testis','الخصيتان','تتكوّن فيهما الحيوانات المنوية (الأمشاج الذكرية) باستمرار منذ سن البلوغ.',
+  `<ellipse class="f" cx="194" cy="304" rx="24" ry="32" fill="${YE}" stroke="${YES}" stroke-width="2.5"/><ellipse class="f" cx="306" cy="304" rx="24" ry="32" fill="${YE}" stroke="${YES}" stroke-width="2.5"/>`],
+ ['duct','الوعاءان الناقلان','ينقلان الحيوانات المنوية من الخصيتين إلى الإحليل.',
+  `<path class="f" d="M194 272 C156 220 146 150 176 118 C200 94 222 136 240 170" fill="none" stroke="#5f8f6e" stroke-width="7"/><path class="f" d="M306 272 C344 220 354 150 324 118 C300 94 278 136 260 170" fill="none" stroke="#5f8f6e" stroke-width="7"/>`],
+ ['prostate','غدة البروستات','تقع في مكان التقاء الوعاء الناقل مع الإحليل، وتفرز سائلاً تسبح فيه الحيوانات المنوية لتكوين المني (السائل المنوي).',
+  `<ellipse class="f" cx="250" cy="176" rx="30" ry="18" fill="#d9c2e6" stroke="#7c5a91" stroke-width="2.5"/>`],
+ ['penis','القضيب','ينقل المني إلى المهبل أثناء الاتصال الجنسي، ويمتد داخله الإحليل.',
+  `<rect class="f" x="230" y="196" width="40" height="166" rx="18" fill="#f2d8c9" stroke="#9a6e57" stroke-width="2.5"/>`],
+ ['urethra','الإحليل','ينقل البول والمني إلى خارج الجسم (في أوقات مختلفة).',
+  `<path class="f" d="M250 154 L250 360" fill="none" stroke="#c08a3e" stroke-width="7"/>`]];
+let sys='f',flashing=null;
+function list(){return sys==='f'?FEM:MAL}
+function draw(){
+  const L=list();let s='';
+  for(const [id,nm,fn,g] of L)s+=`<g class="org" data-id="${id}" tabindex="0" role="button" aria-label="${nm}">${g}</g>`;
+  $('sv').innerHTML=s;
+  $('sv').querySelectorAll('.org').forEach(g=>{g.onclick=()=>pick(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter')pick(g.dataset.id)}});
+}
+function pick(id){
+  if(flashing)return;const o=list().find(x=>x[0]===id);
+  $('sv').querySelectorAll('.org').forEach(g=>g.classList.toggle('sel',g.dataset.id===id));
+  $('nm').textContent=o[1];$('fn').textContent=o[2];$('tip').textContent='';$('rv').style.display='none';
+}
+function setSys(s){sys=s;flashing=null;document.querySelectorAll('.modes [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('flash').classList.remove('on');
+  draw();$('nm').textContent='المس عضواً';$('fn').textContent='المس أي عضو في المخطط لترى اسمه ووظيفته.';$('tip').textContent='';$('rv').style.display='none'}
+document.querySelectorAll('.modes [data-s]').forEach(b=>b.onclick=()=>setSys(b.dataset.s));
+let last=null;
+$('flash').onclick=()=>{const L=list().filter(x=>x[0]!=='bladder');let o;do{o=L[Math.floor(Math.random()*L.length)]}while(L.length>1&&o[0]===last);last=o[0];flashing=o[0];
+  $('flash').classList.add('on');draw();$('sv').querySelector(`[data-id="${o[0]}"]`).classList.add('blink');
+  $('nm').textContent='أي جزء يومض؟';$('fn').textContent='ما اسم هذا الجزء؟ وما وظيفته؟';$('tip').textContent='المعلم الصغير: اسأل زميلك، ثم اضغط «اكشف الإجابة».';$('rv').style.display='inline-block'};
+$('rv').onclick=()=>{const o=list().find(x=>x[0]===flashing);flashing=null;draw();pick(o[0]);$('tip').textContent='اضغط «أي جزء يومض؟» لسؤال جديد.'};
+draw();
+</script><script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
