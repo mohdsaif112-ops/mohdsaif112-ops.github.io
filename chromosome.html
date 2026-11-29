@@ -1,0 +1,91 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تركيب الكروموسوم</title>
+<!-- صفحة تفاعلية واحدة لفكرة واحدة (الموضوع 4-1، الشكل 4-1 ص 129): كروموسوم قبل الانقسام مباشرة،
+     يلمس الطالب الجزء فيظهر اسمه ووصفه (من الكتاب ومعايير النجاح)، وزر «أي جزء يومض؟» للختام «أشِر وسمِّ». تعمل دون إنترنت. -->
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1d2730;--muted:#64717d;--line:#d8dee4;--acc:#1f6f8b;--hi:#e0a21e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;padding:14px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{margin:0 0 2px;font-size:clamp(22px,4vw,32px)}
+.sub{color:var(--muted);margin:0 0 10px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+button{font:inherit;font-size:clamp(15px,2.4vw,20px);font-weight:700;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:12px;padding:10px 6px;cursor:pointer;min-height:52px}
+button.on{background:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+svg{width:100%;height:auto;display:block;direction:ltr}
+.part{cursor:pointer}
+.part *{transition:fill .2s,stroke .2s}
+.part.sel .f{stroke:#b07200!important;stroke-width:4!important}
+.part.sel .g{fill:#ffe39a!important}
+.part.blink .g{animation:bl .55s infinite alternate}
+@keyframes bl{from{fill:#fff3c4}to{fill:#e0a21e}}
+.info{min-height:230px}
+.info .nm{font-size:clamp(24px,4vw,34px);font-weight:800;color:var(--acc);margin:4px 0 8px}
+.info .fn{font-size:clamp(17px,2.6vw,21px);line-height:1.75}
+.info .tip{font-size:15px;color:var(--muted);margin-top:10px;line-height:1.6}
+.reveal{margin-top:12px;display:none}
+.lbl{font:700 15px Tahoma,sans-serif;fill:#3a4650}
+</style></head><body><div class="wrap">
+<h1>تركيب الكروموسوم</h1>
+<p class="sub">الشكل 4-1 (ص 129) · كروموسوم قبل انقسام الخلية مباشرة. المس أي جزء لترى اسمه ووصفه.</p>
+<div class="card">
+<div class="modes"><button type="button" id="all">الكروموسوم كاملاً</button><button type="button" id="flash">أي جزء يومض؟</button></div>
+<div class="grid">
+ <div class="box"><svg id="sv" viewBox="0 0 520 440" aria-label="رسم مبسط لتركيب كروموسوم"></svg></div>
+ <div class="box info" aria-live="polite"><div class="nm" id="nm">المس جزءاً</div><div class="fn" id="fn">المس أي جزء في الرسم: الكروماتيد، أو الكروماتيد الشقيق، أو السنترومير، أو التيلوميرات، أو الجين، أو الدائرة المكبّرة.</div><div class="tip" id="tip"></div>
+  <button type="button" class="reveal" id="rv">اكشف الإجابة</button></div>
+</div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const A='#cfe6f0',AS='#2f6f8b',B='#d9ecd3',BS='#4f7d45',T='#f2b8c6',TS='#a8475f';
+// كروماتيد على شكل عمود بخصر عند السنترومير
+const arm=(x)=>`M${x} 70 Q${x} 40 ${x+24} 40 Q${x+48} 40 ${x+48} 70 L${x+48} 200 Q${x+48} 214 ${x+40} 220 Q${x+48} 226 ${x+48} 240 L${x+48} 370 Q${x+48} 400 ${x+24} 400 Q${x} 400 ${x} 370 L${x} 240 Q${x} 226 ${x+8} 220 Q${x} 214 ${x} 200 Z`;
+const bands=(x)=>[95,140,290,335].map(y=>`<rect x="${x+2}" y="${y}" width="44" height="12" fill="#6b7a86" opacity=".55"/>`).join('');
+const caps=(x)=>`<path class="g f" d="M${x} 70 Q${x} 40 ${x+24} 40 Q${x+48} 40 ${x+48} 70 Z" fill="${T}" stroke="${TS}" stroke-width="2"/><path class="g f" d="M${x} 370 L${x+48} 370 Q${x+48} 400 ${x+24} 400 Q${x} 400 ${x} 370 Z" fill="${T}" stroke="${TS}" stroke-width="2"/>`;
+// الأجزاء: [المعرّف، الاسم، الوصف، رسم SVG]
+const PARTS=[
+ ['chromatid','كروماتيد','أحد جزأي الكروموسوم المتطابقين المرتبطين معاً عبر السنترومير. يحتوي كل كروماتيد على جزيء DNA واحد.',
+  `<path class="g f" d="${arm(150)}" fill="${A}" stroke="${AS}" stroke-width="2.5"/>${bands(150)}`],
+ ['sister','الكروماتيد الشقيق','الكروماتيدان المتطابقان في كل كروموسوم يسمّيان الكروماتيدين الشقيقين. يتكوّنان أثناء الطور البيني عن طريق تضاعف جزيء DNA، فجيناتهما متطابقة.',
+  `<path class="g f" d="${arm(206)}" fill="${B}" stroke="${BS}" stroke-width="2.5"/>${bands(206)}`],
+ ['centromere','السنترومير','منطقة ضيقة تربط الكروماتيدين الشقيقين معاً لتشكّل كروموسوماً واحداً. لا توجد جينات في هذه المنطقة، ويمكن أن يوجد في أية منطقة على امتداد الكروموسوم، وموقعه يميّز كل كروموسوم.',
+  `<ellipse class="g f" cx="202" cy="220" rx="20" ry="13" fill="#c7b8e6" stroke="#5d4a91" stroke-width="2.5"/>`],
+ ['telomere','التيلوميرات','توجد في نهايات (أطراف) الكروموسومات، وهي تسلسلات واقية من النيوكليوتيدات. تتصف الكروموسومات بصفتين أساسيتين ضروريتين لانقسام الخلية: وجود السنتروميرات والتيلوميرات.',
+  caps(150)+caps(206)],
+ ['gene','جين','جزء من جزيء DNA يمثّل وحدة وراثة واحدة. يتكوّن كل كروموسوم من عدة آلاف من الجينات لصفات مختلفة، والجينات على الكروماتيدين الشقيقين متطابقة.',
+  `<rect class="g f" x="150" y="140" width="104" height="12" fill="#e9a23b" stroke="#8a5a12" stroke-width="2"/>`],
+ ['dna','DNA والهستونات','جزيء DNA طويل يرتكز على دعامات من جزيئات بروتين تسمّى الهستونات، تمنع تشابك خيوط DNA. ويسمّى التركيب من DNA والبروتينات الكروماتين، والذي تتكوّن منه الكروموسومات.',
+  `<line x1="196" y1="300" x2="372" y2="250" stroke="#8796a3" stroke-width="2" stroke-dasharray="6 5"/><line x1="196" y1="300" x2="372" y2="370" stroke="#8796a3" stroke-width="2" stroke-dasharray="6 5"/>
+   <circle class="g f" cx="430" cy="310" r="74" fill="#fbfcfd" stroke="#8796a3" stroke-width="2.5"/>
+   ${[[395,280],[445,268],[468,318],[425,348],[388,330]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15" fill="#f6d27a" stroke="#a27a16" stroke-width="2"/>`).join('')}
+   <path d="M366 296 C380 262 410 262 410 282 C412 302 380 300 395 266 C420 238 460 250 460 270 C462 292 430 290 445 254 M445 254 C480 260 488 300 470 330 C455 348 448 312 476 312 M470 330 C460 360 432 368 425 348 C418 332 446 334 425 365 M425 365 C400 362 372 352 388 330 C398 316 404 346 380 342 C366 340 360 320 372 308" fill="none" stroke="#2f6f8b" stroke-width="3"/>`]];
+let flashing=null,last=null;
+function draw(){
+  let s='';
+  for(const [id,nm,fn,g] of PARTS)s+=`<g class="part" data-id="${id}" tabindex="0" role="button" aria-label="${nm}">${g}</g>`;
+  s+=`<text class="lbl" x="430" y="408" text-anchor="middle">تكبير</text>`;
+  $('sv').innerHTML=s;
+  $('sv').querySelectorAll('.part').forEach(g=>{g.onclick=()=>pick(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter')pick(g.dataset.id)}});
+}
+function pick(id){
+  if(flashing)return;const o=PARTS.find(x=>x[0]===id);$('all').classList.remove('on');
+  $('sv').querySelectorAll('.part').forEach(g=>g.classList.toggle('sel',g.dataset.id===id));
+  $('nm').textContent=o[1];$('fn').textContent=o[2];$('tip').textContent='';$('rv').style.display='none';
+}
+$('all').onclick=()=>{if(flashing)return;$('all').classList.add('on');
+  $('sv').querySelectorAll('.part').forEach(g=>g.classList.toggle('sel',['chromatid','sister','centromere'].includes(g.dataset.id)));
+  $('nm').textContent='الكروموسوم';$('fn').textContent='قبل انقسام الخلية مباشرة يكون الكروموسوم على هيئة تركيب مزدوج من كروماتيدين متطابقين (شقيقين) مرتبطين معاً عند السنترومير. يحتوي الكروموسوم إذن على جزيئي DNA متطابقين، كل جزيء في كروماتيد.';
+  $('tip').textContent='عدد الكروموسومات سمة مميزة لنوع الكائن الحي: 46 في خلايا الإنسان، و8 في خلايا ذبابة الفاكهة.';$('rv').style.display='none'};
+$('flash').onclick=()=>{let o;do{o=PARTS[Math.floor(Math.random()*PARTS.length)]}while(o[0]===last);last=o[0];flashing=o[0];
+  $('all').classList.remove('on');$('flash').classList.add('on');draw();$('sv').querySelector(`[data-id="${o[0]}"]`).classList.add('blink');
+  $('nm').textContent='أي جزء يومض؟';$('fn').textContent='ما اسم هذا الجزء؟ صِفه بجملة واحدة.';$('tip').textContent='يسمّيه الصف معاً، ثم يضغط المعلم «اكشف الإجابة».';$('rv').style.display='inline-block'};
+$('rv').onclick=()=>{const id=flashing;flashing=null;$('flash').classList.remove('on');draw();pick(id);$('tip').textContent='اضغط «أي جزء يومض؟» لجزء جديد.'};
+draw();
+</script><script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
