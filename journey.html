@@ -1,0 +1,113 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلة الإخصاب</title>
+<!-- صفحة تفاعلية واحدة لفكرة واحدة (الموضوع 4-2، الحصة الأولى): سبع مراحل من الإباضة حتى الانغراس كما في الشكلين 4-6 و4-8،
+     بزر «التالي»، وزر «اسمع» لصوت نبض قلب جنين (محاكاة مولّدة في الصفحة) للتمهيد، وزر «أي مرحلة؟» للختام. تعمل دون إنترنت. -->
+<style>
+:root{--bg:#f6f3ee;--card:#fffdf9;--ink:#1f2a24;--muted:#6b7a70;--line:#ded6c8;--acc:#8a3b5c;--hi:#e0a21e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;padding:14px}
+.wrap{max-width:1040px;margin:0 auto}
+h1{margin:0 0 2px;font-size:clamp(22px,4vw,32px)}
+.sub{color:var(--muted);margin:0 0 10px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.bar{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+button{font:inherit;font-size:clamp(15px,2.3vw,19px);font-weight:700;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:12px;padding:10px 6px;cursor:pointer;min-height:50px}
+button.on,button:active{background:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;align-items:start}
+@media (max-width:780px){.grid{grid-template-columns:1fr}.bar{grid-template-columns:1fr 1fr}}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+svg{width:100%;height:auto;display:block;direction:ltr}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px;direction:rtl;flex-wrap:wrap}
+.dots button{min-height:40px;width:42px;padding:0;border-radius:50%;font-size:17px}
+.info{min-height:250px}
+.info .st{font-size:15px;color:var(--muted);font-weight:700}
+.info .nm{font-size:clamp(24px,4vw,34px);font-weight:800;color:var(--acc);margin:2px 0 8px}
+.info .fn{font-size:clamp(17px,2.5vw,20px);line-height:1.75}
+.info .tip{font-size:15px;color:var(--muted);margin-top:10px;line-height:1.6}
+#rv{display:none;margin-top:12px}
+</style></head><body><div class="wrap">
+<h1>رحلة الإخصاب</h1>
+<p class="sub">الشكلان 4-6 و4-8 (ص 71 - 72) · من الإباضة حتى الانغراس. اضغط «التالي» أو رقم المرحلة.</p>
+<div class="card">
+<div class="bar"><button type="button" id="prev">السابق</button><button type="button" id="next">التالي</button><button type="button" id="beat">اسمع</button><button type="button" id="quiz">أي مرحلة؟</button></div>
+<div class="grid">
+ <div class="box"><svg id="sv" viewBox="0 0 640 440" aria-label="مخطط مبسّط للمبيض وقناة البيض والرحم"></svg><div class="dots" id="dots"></div></div>
+ <div class="box info" aria-live="polite"><div class="st" id="st"></div><div class="nm" id="nm"></div><div class="fn" id="fn"></div><div class="tip" id="tip"></div>
+  <button type="button" id="rv">اكشف الإجابة</button></div>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+// المراحل: [الاسم، الشرح من الكتاب]
+const ST=[
+ ['الإباضة','تنفجر الحويصلة الناضجة في المبيض وتتحرر البويضة إلى قمع قناة البيض المبطّنة بالأهداب، التي تتحرك دافعة البويضة نحو الرحم. وتموت البويضة عادة خلال 12 - 24 ساعة إن لم تُخصَّب.'],
+ ['مسار الحيوانات المنوية','ينقل القضيب المني إلى المهبل، وتسبح الحيوانات المنوية بذيلها عبر عنق الرحم والرحم إلى قناة البيض، بمعدل 4 mm في الدقيقة فقط. ومن نحو مليون حيوان منوي يصل القليل جداً إلى موقع الإخصاب.'],
+ ['الإخصاب','في أعلى قناة البيض يخترق حيوان منوي واحد البويضة: يلتحم غشاء رأسه بغشائها ويبقى الذيل في الخارج، وتندمج نواته مع نواة البويضة فيتكوّن الزيجوت. ثم تتغير الطبقة الشفافة فتمنع دخول أي حيوان منوي آخر، وتموت البقية.'],
+ ['ينقسم الزيجوت','يبدأ الزيجوت وهو في قناة البيض سلسلة من الانقسامات أثناء تحرّكه ببطء نحو أسفل قناة البيض.'],
+ ['كرة خلوية','بعد بضعة أيام تتكوّن كرة من الخلايا تسمى الجنين، ويحصل على طعامه من مادة المح في البويضة.'],
+ ['الجنين يصل إلى الرحم','تستمر الخلايا بالانقسام وهي تتحرك نزولاً في قناة البيض، ويصل الجنين إلى الرحم كرة مجوّفة من 16 أو 32 خلية.'],
+ ['الانغراس','ينغرس الجنين في بطانة الرحم الإسفنجية الرقيقة، وتبدأ المشيمة بالتكوّن.']];
+// مسار البويضة على قناة البيض (من القمع قرب المبيض إلى الرحم)
+const TUBE='M118 132 C150 92 220 78 290 96 C350 112 380 150 404 190';
+let k=0,quizK=null,anim=0;
+function base(){
+ return `<defs><radialGradient id="eg" cx="40%" cy="35%"><stop offset="0" stop-color="#fff8e6"/><stop offset="1" stop-color="#f1d79a"/></radialGradient></defs>
+ <path d="M404 170 Q470 150 536 170 L552 280 Q552 350 500 372 L440 372 Q388 350 388 280 Z" fill="#f4c7c3" stroke="#a35d58" stroke-width="3"/>
+ <path id="lin" d="M408 186 Q470 168 532 186 L544 280 Q544 340 498 360 L442 360 Q396 340 396 280 Z" fill="none" stroke="#d98a85" stroke-width="10" opacity=".55"/>
+ <path d="M424 200 Q470 186 516 200 L522 280 Q518 330 488 344 L452 344 Q422 330 418 280 Z" fill="#fbe3e0" stroke="#a35d58" stroke-width="1.5"/>
+ <rect x="452" y="368" width="36" height="30" rx="8" fill="#e9a7a1" stroke="#a35d58" stroke-width="2.5"/>
+ <path d="M454 396 L446 436 L494 436 L486 396 Z" fill="#f4c7c3" stroke="#a35d58" stroke-width="2.5"/>
+ <path d="${TUBE}" fill="none" stroke="#a35d58" stroke-width="30" stroke-linecap="round" opacity=".9"/>
+ <path d="${TUBE}" fill="none" stroke="#f4c7c3" stroke-width="24" stroke-linecap="round"/>
+ <path d="M118 132 l-26 -16 m26 16 l-30 4 m30 -4 l-24 22" stroke="#a35d58" stroke-width="5" stroke-linecap="round"/>
+ <ellipse cx="96" cy="196" rx="40" ry="26" fill="#f3e7c3" stroke="#9b8550" stroke-width="2.5"/>
+ <circle cx="86" cy="190" r="6" fill="#efe0b0" stroke="#9b8550"/><circle cx="104" cy="202" r="5" fill="#efe0b0" stroke="#9b8550"/><circle cx="112" cy="184" r="9" fill="#fff3d0" stroke="#9b8550" stroke-width="1.5"/>
+ <g font-size="15" font-weight="700" fill="#5a4a40" style="font-family:Tahoma">
+  <text x="96" y="244" text-anchor="middle">المبيض</text><text x="250" y="64" text-anchor="middle">قناة البيض</text>
+  <text x="600" y="250" text-anchor="middle">الرحم</text><text x="600" y="270" text-anchor="middle" font-size="13">(بطانة الرحم)</text>
+  <text x="560" y="390" text-anchor="middle" font-size="13">عنق الرحم</text><text x="548" y="428" text-anchor="middle" font-size="13">المهبل</text>
+  <text x="60" y="110" text-anchor="middle" font-size="13">القمع</text></g>`}
+function eggAt(t){const p=$('tube').getPointAtLength($('tube').getTotalLength()*t);return [p.x,p.y]}
+function cells(n,r){ // خلايا داخل الكرة
+ if(n<=1)return `<circle r="${r*.32}" fill="#c98b5b" opacity=".8"/>`;
+ let s='';const m=n<=2?2:n<=4?4:n;const rr=r*(m<=2?.45:m<=4?.36:.22);
+ for(let i=0;i<m;i++){const a=i*2*Math.PI/m,d=m<=4?r*.38:r*.55;s+=`<circle cx="${(Math.cos(a)*d).toFixed(1)}" cy="${(Math.sin(a)*d).toFixed(1)}" r="${rr}" fill="#f6e2b8" stroke="#b08a4a" stroke-width="1.2"/>`}
+ if(m>4)s+=`<circle r="${r*.25}" fill="#fff8e6" stroke="#b08a4a" stroke-width="1"/>`;return s}
+function egg(x,y,n,zona,r=15){return `<g transform="translate(${x},${y})"><circle r="${r+5}" fill="none" stroke="${zona?'#8a3b5c':'#d7c38e'}" stroke-width="${zona?3.5:2}" ${zona?'':'stroke-dasharray="3 3"'}/><circle r="${r}" fill="url(#eg)" stroke="#b08a4a" stroke-width="1.5"/>${cells(n,r)}</g>`}
+function sperm(x,y,a,op=1){return `<g transform="translate(${x},${y}) rotate(${a})" opacity="${op}"><ellipse rx="5" ry="3.4" fill="#4b6f93"/><path d="M-5 0 q-8 -4 -14 0 t-12 0" fill="none" stroke="#4b6f93" stroke-width="1.6"/></g>`}
+function draw(t=1){
+ const S=k;let g=base()+`<path id="tube" d="${TUBE}" fill="none" stroke="none"/>`;
+ $('sv').innerHTML=g;let x,y;
+ if(S===0){[x,y]=eggAt(.02*t);const sx=112+(x-112)*t,sy=184+(y-184)*t;g+=egg(sx,sy,1,false)}
+ if(S===1){[x,y]=eggAt(.1);g+=egg(x,y,1,false);
+   const pts=[[470,420],[470,380],[470,300],[450,220],[404,190]];for(let i=0;i<9;i++){const f=Math.min(1,Math.max(0,t*1.3-i*.06));const seg=f*(pts.length-1),j=Math.min(pts.length-2,Math.floor(seg)),u=seg-j;
+     const px=pts[j][0]+(pts[j+1][0]-pts[j][0])*u+(i%3-1)*12,py=pts[j][1]+(pts[j+1][1]-pts[j][1])*u+(i%2)*8;g+=sperm(px,py,-80+(i%3)*20,i<3?1:Math.max(.25,1-f*.7))}}
+ if(S===2){[x,y]=eggAt(.12);g+=egg(x,y,1,t>.6);g+=sperm(x+28-8*t,y+10-4*t,200,1);for(let i=0;i<4;i++)g+=sperm(x+40+i*14,y+26+i*8,190,t>.6?.25:.8)}
+ if(S===3){[x,y]=eggAt(.12+.18*t);g+=egg(x,y,t<.5?2:4,true)}
+ if(S===4){[x,y]=eggAt(.3+.25*t);g+=egg(x,y,8,true)}
+ if(S===5){[x,y]=eggAt(.55+.45*t);g+=egg(x,y,12,true,16)}
+ if(S===6){const sx=404+(470-404)*t,sy=190+(214-190)*t;g+=egg(sx,sy,12,true,16)+(t>.8?'<path d="M452 222 q18 14 36 0" fill="none" stroke="#8a3b5c" stroke-width="3"/>':'')}
+ $('sv').innerHTML=g}
+function show(){const s=ST[k];$('st').textContent=`المرحلة ${k+1} من 7`;$('nm').textContent=s[0];$('fn').textContent=s[1];$('tip').textContent='';$('rv').style.display='none';
+ document.querySelectorAll('#dots button').forEach((b,i)=>b.classList.toggle('on',i===k));run()}
+function run(){cancelAnimationFrame(anim);const t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1600;
+ const f=n=>{const t=Math.min(1,(n-t0)/D);draw(t);if(t<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+ST.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.setAttribute('aria-label',s[0]);b.onclick=()=>{quizK=null;k=i;show()};$('dots').appendChild(b)});
+$('next').onclick=()=>{quizK=null;k=Math.min(6,k+1);show()};$('prev').onclick=()=>{quizK=null;k=Math.max(0,k-1);show()};
+$('quiz').onclick=()=>{let n;do{n=Math.floor(Math.random()*7)}while(n===k);k=n;quizK=n;run();document.querySelectorAll('#dots button').forEach(b=>b.classList.remove('on'));
+ $('st').textContent='أي مرحلة هذه؟';$('nm').textContent='؟';$('fn').textContent='انظر إلى الرسم: ما اسم هذه المرحلة؟ وماذا يحدث فيها؟';$('tip').textContent='يجيب طالب، ثم اضغط «اكشف الإجابة».';$('rv').style.display='inline-block'};
+$('rv').onclick=()=>{if(quizK!==null){quizK=null;show()}};
+// صوت نبض قلب جنين (محاكاة): نبضتان متتاليتان نحو 140 مرة في الدقيقة مع حفيف منخفض
+let ac=null,beating=null;
+$('beat').onclick=()=>{
+ if(beating){clearInterval(beating);beating=null;$('beat').classList.remove('on');$('beat').textContent='اسمع';return}
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ const thump=(at,f,g)=>{const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(f*.55,at+.12);
+   v.gain.setValueAtTime(0.0001,at);v.gain.exponentialRampToValueAtTime(g,at+.015);v.gain.exponentialRampToValueAtTime(0.0001,at+.16);o.connect(v).connect(ac.destination);o.start(at);o.stop(at+.2);
+   const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.18,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const nv=ac.createGain();nv.gain.value=g*.5;n.buffer=b;n.connect(lp).connect(nv).connect(ac.destination);n.start(at)};
+ const beat=()=>{const t=ac.currentTime+.02;thump(t,95,.9);thump(t+.17,80,.6)};beat();beating=setInterval(beat,60000/140);
+ $('beat').classList.add('on');$('beat').textContent='إيقاف الصوت';$('st').textContent='اسمع';$('nm').textContent='صوت ماذا هذا؟';$('fn').textContent='صوت نبض قلب جنين في رحم أمه (محاكاة). هذا الجنين كان قبل أشهر خلية واحدة في قناة البيض!';$('tip').textContent='';$('rv').style.display='none'};
+show();
+</script><script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>

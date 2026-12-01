@@ -1,0 +1,106 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المشيمة والحبل السري</title>
+<!-- صفحة تفاعلية واحدة لفكرة واحدة (الموضوع 4-2، الحصة الثانية، الشكل 4-9): يلمس الطالب مادة فتتحرك في اتجاهها بين دم الأم ودم الجنين
+     عبر المشيمة والحبل السري، أو تركيباً فتظهر وظيفته، وزر «اسأل الصف» لختام «قل وصوّتوا». المحتوى من كتاب الطالب ص 72 - 73. تعمل دون إنترنت. -->
+<style>
+:root{--bg:#f6f3ee;--card:#fffdf9;--ink:#1f2a24;--muted:#6b7a70;--line:#ded6c8;--acc:#7a3b2e;--hi:#e0a21e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;padding:14px}
+.wrap{max-width:1060px;margin:0 auto}
+h1{margin:0 0 2px;font-size:clamp(22px,4vw,32px)}
+.sub{color:var(--muted);margin:0 0 10px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+button{font:inherit;font-size:clamp(14px,2.1vw,18px);font-weight:700;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:46px}
+button.in{border-color:#b23a32;color:#b23a32}button.out{border-color:#3b6c9a;color:#3b6c9a}button.no{border-color:#555;color:#555}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:start}
+@media (max-width:800px){.grid{grid-template-columns:1fr}}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+svg{width:100%;height:auto;display:block;direction:ltr}
+.part{cursor:pointer}.part.sel>*{stroke:#e0a21e!important;stroke-width:5!important}
+.info{min-height:250px}
+.info .st{font-size:15px;color:var(--muted);font-weight:700}
+.info .nm{font-size:clamp(23px,3.8vw,32px);font-weight:800;color:var(--acc);margin:2px 0 8px}
+.info .fn{font-size:clamp(17px,2.4vw,20px);line-height:1.75}
+.info .tip{font-size:15px;color:var(--muted);margin-top:10px;line-height:1.6}
+#rv{display:none;margin-top:12px}
+.lg{font-size:13px;color:var(--muted);margin-top:6px}
+</style></head><body><div class="wrap">
+<h1>المشيمة والحبل السري</h1>
+<p class="sub">الشكل 4-9 (ص 73) · المس مادة لترى اتجاهها، أو المس تركيباً لترى وظيفته. (نحتاج وظيفة المشيمة لا تركيبها.)</p>
+<div class="card">
+<div class="chips" id="chips"></div>
+<div class="grid">
+ <div class="box"><svg id="sv" viewBox="0 0 660 420" aria-label="مخطط مبسّط للمشيمة والحبل السري والجنين"></svg>
+  <div class="lg">الأحمر: دم مؤكسج · الأزرق: دم غير مؤكسج · دم الأم ودم الجنين لا يختلطان</div></div>
+ <div class="box info" aria-live="polite"><div class="st" id="st"></div><div class="nm" id="nm">المس مادة أو تركيباً</div><div class="fn" id="fn">المواد بالأحمر تنتقل من الأم إلى الجنين، وبالأزرق من الجنين إلى الأم.</div><div class="tip" id="tip"></div>
+  <button type="button" id="rv">اكشف الإجابة</button></div>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+// المواد: [الاسم، الاتجاه in=من الأم إلى الجنين / out=من الجنين إلى الأم / no=لا تمر، الشرح]
+const SUB=[
+ ['الأكسجين','in','ينتشر من دم الأم عبر المشيمة إلى الحبل السري، ويحمله الوريد السري في الدم المؤكسج إلى الجنين.'],
+ ['المواد الغذائية','in','تنتشر من دم الأم عبر المشيمة إلى الحبل السري، ويحملها الوريد السري إلى الجنين.'],
+ ['الماء والفيتامينات','in','تنتقل من دم الأم إلى الجنين في الوريد السري (الشكل 4-9).'],
+ ['الأجسام المضادة','in','تنتقل من دم الأم إلى الجنين في الوريد السري (الشكل 4-9).'],
+ ['ثاني أكسيد الكربون','out','يحمله الشريانان السريان في الدم غير المؤكسج من الجنين إلى المشيمة، وينتشر إلى دم الأم.'],
+ ['اليوريا (فضلات)','out','نواتج الإخراج يحملها الشريانان السريان من الجنين إلى المشيمة، وتنتشر إلى دم الأم.'],
+ ['السموم','no','لا تمر! دم الأم ودم الجنين لا يختلطان، فتشكّل المشيمة حاجزاً يمنع مرور السموم (مواد ضارة) للحفاظ على سلامة الجنين.']];
+// التراكيب: [المعرّف، الاسم، الوظيفة]
+const PART={
+ placenta:['المشيمة','لينة حمراء داكنة، لها امتدادات تسمى الخملات تمتد في جدار الرحم. من خلالها يتم تبادل المواد بين دم الأم ودم الجنين، فهي جهاز دعامة لحياة الجنين، وحاجز يمنع مرور السموم. وبعد الولادة تنسلخ عن جدار الرحم وتسمى الخلاص.'],
+ cord:['الحبل السري','يربط الجنين بالمشيمة، ويحتوي على شريانين ووريد.'],
+ vein:['الوريد السري','يعيد الدم المؤكسج إلى الجنين، ومعه المواد الغذائية والأكسجين والأجسام المضادة والفيتامينات والماء.'],
+ art:['الشريانان السريان','ينقلان الدم غير المؤكسج من الجنين إلى المشيمة، ومعه الفضلات وثاني أكسيد الكربون واليوريا.'],
+ sac:['الكيس الأمنيوني','كيس جنيني ينمو الجنين داخله، مملوء بالسائل الأمنيوني.'],
+ fluid:['السائل الأمنيوني','يحيط بالجنين النامي ليوفّر له البيئة المناسبة للنمو ويحميه من الصدمات.'],
+ mom:['دم الأم','مساحة مملوءة بدم الأم في جدار الرحم حول الخملات. لا يختلط بدم الجنين، وتنتقل المواد بينهما بالانتشار.']};
+const Q=[['كيس مملوء بسائل يحيط بالجنين ويحميه من الصدمات','sac'],['وعاءان في الحبل السري ينقلان الدم من الجنين إلى المشيمة','art'],
+ ['وعاء في الحبل السري يعيد الدم إلى الجنين','vein'],['تنسلخ عن جدار الرحم بعد الولادة وتسمى الخلاص','placenta'],['يربط الجنين بالمشيمة','cord']];
+const VEIN='M196 214 C260 170 330 250 392 214 C430 192 452 214 470 236';
+const ART='M196 236 C260 196 330 276 392 238 C430 218 452 238 470 250';
+function scene(sel){
+ const P=(id,inner)=>`<g class="part${sel===id?' sel':''}" data-id="${id}" tabindex="0" role="button" aria-label="${PART[id][0]}">${inner}</g>`;
+ let s=`<rect x="0" y="0" width="660" height="420" fill="#fff"/>`;
+ s+=P('mom',`<path d="M0 20 L120 20 Q100 210 120 400 L0 400 Z" fill="#f2b6ae" stroke="#a3463e" stroke-width="2"/>`);
+ s+=`<g fill="#d0473c" opacity=".55">${[60,110,160,210,260,310,360].map((y,i)=>`<circle cx="${40+(i%2)*30}" cy="${y}" r="6"/>`).join('')}</g>`;
+ let vil='';for(let i=0;i<6;i++){const y=70+i*52;vil+=`<path d="M160 ${y} C126 ${y-10} 120 ${y+14} 104 ${y+6} M160 ${y+14} C130 ${y+20} 124 ${y+34} 108 ${y+28}" stroke="#7a2f2a" stroke-width="6" fill="none" stroke-linecap="round"/>`}
+ s+=P('placenta',`<path d="M150 40 Q205 210 150 380 Q190 400 205 380 Q240 210 205 40 Q190 22 150 40 Z" fill="#9c3b34" stroke="#5e1f1b" stroke-width="2"/>${vil}`);
+ s+=P('sac',`<ellipse cx="540" cy="240" rx="116" ry="150" fill="#dcecf7" stroke="#6b93b5" stroke-width="3"/>`);
+ s+=P('fluid',`<ellipse cx="548" cy="246" rx="96" ry="128" fill="#eaf4fb" stroke="#9cbcd6" stroke-width="1.5" stroke-dasharray="5 4"/>`);
+ s+=`<g fill="#f2cdb6" stroke="#9a6e57" stroke-width="2.5" style="pointer-events:none"><circle cx="560" cy="170" r="36"/><path d="M528 200 Q500 260 524 312 Q560 344 598 312 Q620 262 592 202 Z"/><path d="M524 300 Q500 330 530 352 Q560 360 576 340"/></g>`;
+ s+=P('cord',`<path d="M196 226 C260 182 330 262 392 226 C430 205 452 226 470 244" stroke="#c9b9a0" stroke-width="26" fill="none" stroke-linecap="round"/>`);
+ s+=P('vein',`<path d="${VEIN}" stroke="#c0392b" stroke-width="7" fill="none" stroke-linecap="round"/>`);
+ s+=P('art',`<path d="${ART}" stroke="#3b6c9a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M196 222 C262 186 330 262 392 228 C430 206 452 228 470 242" stroke="#3b6c9a" stroke-width="3" fill="none" stroke-dasharray="1 0" opacity=".0"/>`);
+ s+=`<path d="M470 236 L520 270" stroke="#c9b9a0" stroke-width="14" stroke-linecap="round"/><path id="pv" d="${VEIN} L520 266" fill="none"/><path id="pa" d="M520 278 L470 250 C452 238 430 218 392 238 C330 276 260 196 196 236" fill="none"/>`;
+ s+=`<g font-size="14" font-weight="700" fill="#4a3a33" style="font-family:Tahoma"><text x="60" y="14" text-anchor="middle">دم الأم</text><text x="178" y="400" text-anchor="middle">المشيمة</text>
+  <text x="330" y="292" text-anchor="middle">الحبل السري</text><text x="560" y="80" text-anchor="middle">الكيس الأمنيوني</text><text x="560" y="400" text-anchor="middle">الجنين في السائل الأمنيوني</text></g>`;
+ return s}
+let sel=null,anim=0,quiz=null;
+function draw(extra=''){ $('sv').innerHTML=scene(sel)+extra;
+ $('sv').querySelectorAll('.part').forEach(g=>{g.onclick=()=>pickPart(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter')pickPart(g.dataset.id)}})}
+function pickPart(id){if(quiz)return;cancelAnimationFrame(anim);sel=id;draw();$('st').textContent='تركيب';$('nm').textContent=PART[id][0];$('fn').textContent=PART[id][1];$('tip').textContent='';$('rv').style.display='none';
+ document.querySelectorAll('#chips button').forEach(b=>b.classList.remove('on'))}
+function move(i){quiz=null;sel=null;const [nm,dir,fn]=SUB[i];$('st').textContent=dir==='in'?'من دم الأم إلى دم الجنين':dir==='out'?'من دم الجنين إلى دم الأم':'المشيمة حاجز';
+ $('nm').textContent=nm;$('fn').textContent=fn;$('tip').textContent='';$('rv').style.display='none';
+ document.querySelectorAll('#chips button').forEach((b,j)=>b.classList.toggle('on',j===i));
+ cancelAnimationFrame(anim);draw();const col=dir==='out'?'#3b6c9a':dir==='no'?'#333':'#c0392b';
+ const t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches?1:2600;
+ const f=n=>{const t=Math.min(1,(n-t0)/D);let x,y,extra='';
+  if(dir==='in'){if(t<.3){x=60+(150-60)*(t/.3);y=210}else{const p=$('pv');const q=p.getPointAtLength(p.getTotalLength()*((t-.3)/.7));x=q.x;y=q.y}}
+  else if(dir==='out'){if(t<.7){const p=$('pa');const q=p.getPointAtLength(p.getTotalLength()*(t/.7));x=q.x;y=q.y}else{x=150-(150-60)*((t-.7)/.3);y=236}}
+  else{x=60+(150-60)*Math.min(1,t/.5);y=200;if(t>.5)extra=`<g transform="translate(176,200)"><circle r="20" fill="#fff" stroke="#333" stroke-width="3"/><path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="#b23a32" stroke-width="5" stroke-linecap="round"/></g>`}
+  draw(extra+`<circle cx="${x}" cy="${y}" r="11" fill="${col}" stroke="#fff" stroke-width="3"/>`);if(t<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+SUB.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className=s[1];b.textContent=s[0];b.onclick=()=>move(i);$('chips').appendChild(b)});
+const qb=document.createElement('button');qb.type='button';qb.textContent='اسأل الصف';qb.style.marginInlineStart='auto';$('chips').appendChild(qb);
+let lastQ=-1;
+qb.onclick=()=>{let n;do{n=Math.floor(Math.random()*Q.length)}while(n===lastQ);lastQ=n;quiz=Q[n];sel=null;cancelAnimationFrame(anim);draw();
+ document.querySelectorAll('#chips button').forEach(b=>b.classList.remove('on'));$('st').textContent='قل وصوّتوا';$('nm').textContent='ما المصطلح؟';$('fn').textContent=quiz[0];
+ $('tip').textContent='يقول طالب المصطلح، ويصوّت الصف: اليد اليمنى أوافق، واليسرى لا أوافق.';$('rv').style.display='inline-block'};
+$('rv').onclick=()=>{if(!quiz)return;const id=quiz[1];quiz=null;pickPart(id);$('tip').textContent='اضغط «اسأل الصف» لوصف جديد.'};
+draw();
+</script><script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
